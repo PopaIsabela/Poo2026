@@ -47,6 +47,60 @@ public:
 
 int Destinatie::nrDestinatii = 0;
 
+class Turist {
+private:
+    string nume;
+    string prenume;
+    int varsta;
+    string telefon;
+    float buget;
+    static int nrTuristi;
+
+public:
+    Turist() {
+        nume = "Necunoscut";
+        prenume = "Necunoscut";
+        varsta = 18;
+        telefon = "-";
+        buget = 2000;
+        nrTuristi++;
+    }
+
+    Turist(string nume, string prenume) {
+        this->nume = nume;
+        this->prenume = prenume;
+        varsta = 25;
+        telefon = "-";
+        buget = 3000;
+        nrTuristi++;
+    }
+
+    Turist(string nume, string prenume, int varsta,
+        string telefon, float buget) {
+        this->nume = nume;
+        this->prenume = prenume;
+        this->varsta = varsta;
+        this->telefon = telefon;
+        this->buget = buget;
+        nrTuristi++;
+    }
+
+    void afisare() const {
+        cout << "Nume: " << nume << endl;
+        cout << "Prenume: " << prenume << endl;
+        cout << "Varsta: " << varsta << endl;
+        cout << "Telefon: " << telefon << endl;
+        cout << "Buget: " << buget << " lei" << endl;
+        cout << endl;
+    }
+
+    static void afisareNrTuristi() {
+        cout << "Numar turisti: " << nrTuristi << endl;
+    }
+};
+
+int Turist::nrTuristi = 0;
+
 int main() {
     cout << "Agentie de turism" << endl;
     cout << endl;
@@ -62,6 +116,23 @@ int main() {
     d4.afisare();
 
     Destinatie::afisareNrDestinatii();
+
+    cout << "\nLista turisti:" << endl;
+    cout << endl;
+
+    Turist t1;
+    Turist t2("Popescu", "Maria");
+    Turist t3("Ionescu", "Andrei", 28,
+        "0712345678", 6000);
+    Turist t4("Dumitrescu", "Ana", 26,
+        "0723456789", 8000);
+
+    t1.afisare();
+    t2.afisare();
+    t3.afisare();
+    t4.afisare();
+
+    Turist::afisareNrTuristi();
 
     return 0;
 }
