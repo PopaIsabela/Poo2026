@@ -30,6 +30,26 @@ public:
         nrDestinatii++;
     }
 
+    Destinatie(const Destinatie& d)
+        : tara(d.tara), oras(d.oras),
+        nrZile(d.nrZile), pret(d.pret), id(d.id) {
+        nrDestinatii++;
+    }
+
+    ~Destinatie() {
+        nrDestinatii--;
+    }
+
+    Destinatie& operator=(const Destinatie& d) {
+        if (this != &d) {
+            tara = d.tara;
+            oras = d.oras;
+            nrZile = d.nrZile;
+            pret = d.pret;
+        }
+        return *this;
+    }
+
     void afisare() const {
         cout << "ID destinatie: " << id << endl;
         cout << "Tara: " << tara << endl;
@@ -100,6 +120,30 @@ public:
         nrTuristi++;
     }
 
+    Turist(const Turist& t) {
+        nume = t.nume;
+        prenume = t.prenume;
+        varsta = t.varsta;
+        telefon = t.telefon;
+        buget = t.buget;
+        nrTuristi++;
+    }
+
+    ~Turist() {
+        nrTuristi--;
+    }
+
+    Turist& operator=(const Turist& t) {
+        if (this != &t) {
+            nume = t.nume;
+            prenume = t.prenume;
+            varsta = t.varsta;
+            telefon = t.telefon;
+            buget = t.buget;
+        }
+        return *this;
+    }
+
     void afisare() const {
         cout << "Nume: " << nume << endl;
         cout << "Prenume: " << prenume << endl;
@@ -157,6 +201,32 @@ public:
         nrRezervari++;
     }
 
+    Rezervare(const Rezervare& r) {
+        idRezervare = r.idRezervare;
+        numeTurist = r.numeTurist;
+        destinatie = r.destinatie;
+        nrPersoane = r.nrPersoane;
+        nrZile = r.nrZile;
+        pretTotal = r.pretTotal;
+        nrRezervari++;
+    }
+
+    ~Rezervare() {
+        nrRezervari--;
+    }
+
+    Rezervare& operator=(const Rezervare& r) {
+        if (this != &r) {
+            idRezervare = r.idRezervare;
+            numeTurist = r.numeTurist;
+            destinatie = r.destinatie;
+            nrPersoane = r.nrPersoane;
+            nrZile = r.nrZile;
+            pretTotal = r.pretTotal;
+        }
+        return *this;
+    }
+
     void afisare() const {
         cout << "ID rezervare: " << idRezervare << endl;
         cout << "Turist: " << numeTurist << endl;
@@ -189,8 +259,6 @@ int main() {
     d3.afisare();
     d4.afisare();
 
-    Destinatie::afisareNrDestinatii();
-
     Turist t1;
     Turist t2("Popescu", "Maria");
     Turist t3("Ionescu", "Andrei", 28,
@@ -198,27 +266,56 @@ int main() {
     Turist t4("Dumitrescu", "Ana", 26,
         "0723456789", 8000);
 
-    cout << endl << "Lista turisti:" << endl;
+    cout << "Lista turisti:" << endl;
 
     t1.afisare();
     t2.afisare();
     t3.afisare();
     t4.afisare();
 
-    Turist::afisareNrTuristi();
-
-    cout << endl << "Lista rezervari:" << endl;
-
     Rezervare r1;
     Rezervare r2(2, t3, d3, 2);
     Rezervare r3(3, t4, d4, 2);
     Rezervare r4(4, t2, d2, 1);
+
+    cout << "Lista rezervari:" << endl;
 
     r1.afisare();
     r2.afisare();
     r3.afisare();
     r4.afisare();
 
+    cout << "Test constructori de copiere:" << endl;
+
+    Destinatie d5 = d3;
+    Turist t5 = t3;
+    Rezervare r5 = r2;
+
+    d5.afisare();
+    t5.afisare();
+    r5.afisare();
+
+    cout << "Test operator =" << endl;
+
+    Destinatie d6;
+    d6 = d4;
+    d6.afisare();
+
+    Turist t6;
+    t6 = t4;
+    t6.afisare();
+
+    Rezervare r6;
+    r6 = r3;
+    r6.afisare();
+
+    cout << "Numar destinatii: ";
+    Destinatie::afisareNrDestinatii();
+
+    cout << "Numar turisti: ";
+    Turist::afisareNrTuristi();
+
+    cout << "Numar rezervari: ";
     Rezervare::afisareNrRezervari();
 
     return 0;
