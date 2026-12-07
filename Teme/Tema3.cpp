@@ -50,15 +50,6 @@ public:
         return *this;
     }
 
-    void afisare() const {
-        cout << "ID destinatie: " << id << endl;
-        cout << "Tara: " << tara << endl;
-        cout << "Oras: " << oras << endl;
-        cout << "Numar zile: " << nrZile << endl;
-        cout << "Pret: " << pret << " lei" << endl;
-        cout << endl;
-    }
-
     string getTara() const {
         return tara;
     }
@@ -73,6 +64,51 @@ public:
 
     float getPret() const {
         return pret;
+    }
+
+    int getId() const {
+        return id;
+    }
+
+    void setTara(string tara) {
+        if (!tara.empty())
+            this->tara = tara;
+    }
+
+    void setOras(string oras) {
+        if (!oras.empty())
+            this->oras = oras;
+    }
+
+    void setNrZile(int zile) {
+        if (zile > 0)
+            nrZile = zile;
+    }
+
+    void setPret(float pret) {
+        if (pret >= 0)
+            this->pret = pret;
+    }
+
+    float calculeazaPretPeZi() const {
+        if (nrZile > 0)
+            return pret / nrZile;
+        return 0;
+    }
+
+    float calculeazaPretRedus(float reducere) const {
+        if (reducere >= 0 && reducere <= 100)
+            return pret - pret * reducere / 100;
+        return pret;
+    }
+
+    void afisare() const {
+        cout << "ID destinatie: " << id << endl;
+        cout << "Tara: " << tara << endl;
+        cout << "Oras: " << oras << endl;
+        cout << "Numar zile: " << nrZile << endl;
+        cout << "Pret: " << pret << " lei" << endl;
+        cout << endl;
     }
 
     static void afisareNrDestinatii() {
@@ -144,6 +180,55 @@ public:
         return *this;
     }
 
+    string getNume() const {
+        return nume;
+    }
+
+    string getPrenume() const {
+        return prenume;
+    }
+
+    int getVarsta() const {
+        return varsta;
+    }
+
+    string getTelefon() const {
+        return telefon;
+    }
+
+    float getBuget() const {
+        return buget;
+    }
+
+    void setNume(string nume) {
+        if (!nume.empty())
+            this->nume = nume;
+    }
+
+    void setPrenume(string prenume) {
+        if (!prenume.empty())
+            this->prenume = prenume;
+    }
+
+    void setVarsta(int varsta) {
+        if (varsta > 0 && varsta <= 120)
+            this->varsta = varsta;
+    }
+
+    void setTelefon(string telefon) {
+        if (!telefon.empty())
+            this->telefon = telefon;
+    }
+
+    void setBuget(float buget) {
+        if (buget >= 0)
+            this->buget = buget;
+    }
+
+    bool verificaBuget(float pret) const {
+        return pret >= 0 && buget >= pret;
+    }
+
     void afisare() const {
         cout << "Nume: " << nume << endl;
         cout << "Prenume: " << prenume << endl;
@@ -151,14 +236,6 @@ public:
         cout << "Telefon: " << telefon << endl;
         cout << "Buget: " << buget << " lei" << endl;
         cout << endl;
-    }
-
-    string getNume() const {
-        return nume;
-    }
-
-    string getPrenume() const {
-        return prenume;
     }
 
     static void afisareNrTuristi() {
@@ -176,6 +253,7 @@ private:
     int nrPersoane;
     int nrZile;
     float pretTotal;
+    float pretPersoana;
     static int nrRezervari;
 
 public:
@@ -185,6 +263,7 @@ public:
         destinatie = "Necunoscuta";
         nrPersoane = 1;
         nrZile = 1;
+        pretPersoana = 0;
         pretTotal = 0;
         nrRezervari++;
     }
@@ -195,9 +274,15 @@ public:
         idRezervare = id;
         numeTurist = turist.getNume() + " " + turist.getPrenume();
         destinatie = d.getOras() + ", " + d.getTara();
-        nrPersoane = persoane;
+
+        if (persoane > 0)
+            nrPersoane = persoane;
+        else
+            nrPersoane = 1;
+
         nrZile = d.getNrZile();
-        pretTotal = d.getPret() * persoane;
+        pretPersoana = d.getPret();
+        pretTotal = pretPersoana * nrPersoane;
         nrRezervari++;
     }
 
@@ -207,6 +292,7 @@ public:
         destinatie = r.destinatie;
         nrPersoane = r.nrPersoane;
         nrZile = r.nrZile;
+        pretPersoana = r.pretPersoana;
         pretTotal = r.pretTotal;
         nrRezervari++;
     }
@@ -222,9 +308,90 @@ public:
             destinatie = r.destinatie;
             nrPersoane = r.nrPersoane;
             nrZile = r.nrZile;
+            pretPersoana = r.pretPersoana;
             pretTotal = r.pretTotal;
         }
         return *this;
+    }
+
+    int getIdRezervare() const {
+        return idRezervare;
+    }
+
+    string getNumeTurist() const {
+        return numeTurist;
+    }
+
+    string getDestinatie() const {
+        return destinatie;
+    }
+
+    int getNrPersoane() const {
+        return nrPersoane;
+    }
+
+    int getNrZile() const {
+        return nrZile;
+    }
+
+    float getPretTotal() const {
+        return pretTotal;
+    }
+
+    float getPretPersoana() const {
+        return pretPersoana;
+    }
+
+    void setIdRezervare(int id) {
+        if (id > 0)
+            idRezervare = id;
+    }
+
+    void setNumeTurist(string nume) {
+        if (!nume.empty())
+            numeTurist = nume;
+    }
+
+    void setDestinatie(const Destinatie& d) {
+        destinatie = d.getOras() + ", " + d.getTara();
+        nrZile = d.getNrZile();
+        pretPersoana = d.getPret();
+        pretTotal = pretPersoana * nrPersoane;
+    }
+
+    void setNrPersoane(int persoane) {
+        if (persoane > 0) {
+            nrPersoane = persoane;
+            pretTotal = pretPersoana * nrPersoane;
+        }
+    }
+
+    void setNrZile(int zile) {
+        if (zile > 0)
+            nrZile = zile;
+    }
+
+    void setPretPersoana(float pret) {
+        if (pret >= 0) {
+            pretPersoana = pret;
+            pretTotal = pretPersoana * nrPersoane;
+        }
+    }
+
+    float calculeazaPretTotal() const {
+        return pretPersoana * nrPersoane;
+    }
+
+    float calculeazaPretRedus(float reducere) const {
+        if (reducere >= 0 && reducere <= 100)
+            return pretTotal - pretTotal * reducere / 100;
+        return pretTotal;
+    }
+
+    float calculeazaAvans(float procent) const {
+        if (procent >= 0 && procent <= 100)
+            return pretTotal * procent / 100;
+        return 0;
     }
 
     void afisare() const {
@@ -233,6 +400,7 @@ public:
         cout << "Destinatie: " << destinatie << endl;
         cout << "Numar persoane: " << nrPersoane << endl;
         cout << "Numar zile: " << nrZile << endl;
+        cout << "Pret persoana: " << pretPersoana << " lei" << endl;
         cout << "Pret total: " << pretTotal << " lei" << endl;
         cout << endl;
     }
@@ -309,13 +477,62 @@ int main() {
     r6 = r3;
     r6.afisare();
 
-    cout << "Numar destinatii: ";
+    cout << "Test getteri si setteri:" << endl;
+
+    d1.setTara("Grecia");
+    d1.setOras("Atena");
+    d1.setNrZile(5);
+    d1.setPret(2000);
+
+    d1.afisare();
+
+    t1.setNume("Marinescu");
+    t1.setPrenume("Ioana");
+    t1.setVarsta(24);
+    t1.setTelefon("0734567890");
+    t1.setBuget(5000);
+
+    t1.afisare();
+
+    r2.setNrPersoane(3);
+    r2.afisare();
+
+    cout << "Pret pe zi pentru "
+        << d3.getOras() << ": "
+        << d3.calculeazaPretPeZi() << " lei" << endl;
+
+    cout << "Pret destinatie cu reducere de 10%: "
+        << d3.calculeazaPretRedus(10)
+        << " lei" << endl;
+
+    cout << "Pret total rezervare: "
+        << r2.calculeazaPretTotal()
+        << " lei" << endl;
+
+    cout << "Pret rezervare cu reducere de 15%: "
+        << r2.calculeazaPretRedus(15)
+        << " lei" << endl;
+
+    cout << "Avans de 30%: "
+        << r2.calculeazaAvans(30)
+        << " lei" << endl;
+
+    cout << endl << "Verificare buget:" << endl;
+
+    if (t3.verificaBuget(r2.getPretTotal()))
+        cout << "Turistul are buget suficient" << endl;
+    else
+        cout << "Turistul nu are buget suficient" << endl;
+
+    if (t2.verificaBuget(r4.getPretTotal()))
+        cout << "Turistul are buget suficient" << endl;
+    else
+        cout << "Turistul nu are buget suficient" << endl;
+
+    cout << endl;
+
     Destinatie::afisareNrDestinatii();
-
-    cout << "Numar turisti: ";
     Turist::afisareNrTuristi();
-
-    cout << "Numar rezervari: ";
     Rezervare::afisareNrRezervari();
 
     return 0;
