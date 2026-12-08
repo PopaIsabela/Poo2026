@@ -102,13 +102,54 @@ public:
         return pret;
     }
 
+    bool operator==(const Destinatie& d) const {
+        return tara == d.tara && oras == d.oras;
+    }
+
+    bool operator<(const Destinatie& d) const {
+        return pret < d.pret;
+    }
+
+    bool operator>(const Destinatie& d) const {
+        return pret > d.pret;
+    }
+
+    Destinatie operator+(float suma) const {
+        Destinatie copie(*this);
+        copie.setPret(pret + suma);
+        return copie;
+    }
+
+    Destinatie& operator+=(float suma) {
+        setPret(pret + suma);
+        return *this;
+    }
+
+    Destinatie& operator++() {
+        nrZile++;
+        return *this;
+    }
+
+    Destinatie operator++(int) {
+        Destinatie copie(*this);
+        nrZile++;
+        return copie;
+    }
+
+    friend ostream& operator<<(ostream& out,
+        const Destinatie& d) {
+
+        out << "ID destinatie: " << d.id << endl;
+        out << "Tara: " << d.tara << endl;
+        out << "Oras: " << d.oras << endl;
+        out << "Numar zile: " << d.nrZile << endl;
+        out << "Pret: " << d.pret << " lei" << endl;
+
+        return out;
+    }
+
     void afisare() const {
-        cout << "ID destinatie: " << id << endl;
-        cout << "Tara: " << tara << endl;
-        cout << "Oras: " << oras << endl;
-        cout << "Numar zile: " << nrZile << endl;
-        cout << "Pret: " << pret << " lei" << endl;
-        cout << endl;
+        cout << *this << endl;
     }
 
     static void afisareNrDestinatii() {
@@ -229,13 +270,45 @@ public:
         return pret >= 0 && buget >= pret;
     }
 
+    bool operator==(const Turist& t) const {
+        return nume == t.nume &&
+            prenume == t.prenume &&
+            telefon == t.telefon;
+    }
+
+    bool operator<(const Turist& t) const {
+        return buget < t.buget;
+    }
+
+    bool operator>(const Turist& t) const {
+        return buget > t.buget;
+    }
+
+    Turist operator+(float suma) const {
+        Turist copie(*this);
+        copie.setBuget(buget + suma);
+        return copie;
+    }
+
+    Turist& operator+=(float suma) {
+        setBuget(buget + suma);
+        return *this;
+    }
+
+    friend ostream& operator<<(ostream& out,
+        const Turist& t) {
+
+        out << "Nume: " << t.nume << endl;
+        out << "Prenume: " << t.prenume << endl;
+        out << "Varsta: " << t.varsta << endl;
+        out << "Telefon: " << t.telefon << endl;
+        out << "Buget: " << t.buget << " lei" << endl;
+
+        return out;
+    }
+
     void afisare() const {
-        cout << "Nume: " << nume << endl;
-        cout << "Prenume: " << prenume << endl;
-        cout << "Varsta: " << varsta << endl;
-        cout << "Telefon: " << telefon << endl;
-        cout << "Buget: " << buget << " lei" << endl;
-        cout << endl;
+        cout << *this << endl;
     }
 
     static void afisareNrTuristi() {
@@ -394,15 +467,56 @@ public:
         return 0;
     }
 
+    bool operator==(const Rezervare& r) const {
+        return idRezervare == r.idRezervare;
+    }
+
+    bool operator<(const Rezervare& r) const {
+        return pretTotal < r.pretTotal;
+    }
+
+    bool operator>(const Rezervare& r) const {
+        return pretTotal > r.pretTotal;
+    }
+
+    Rezervare operator+(int persoane) const {
+        Rezervare copie(*this);
+        copie.setNrPersoane(nrPersoane + persoane);
+        return copie;
+    }
+
+    Rezervare& operator+=(int persoane) {
+        setNrPersoane(nrPersoane + persoane);
+        return *this;
+    }
+
+    Rezervare& operator++() {
+        setNrPersoane(nrPersoane + 1);
+        return *this;
+    }
+
+    Rezervare operator++(int) {
+        Rezervare copie(*this);
+        setNrPersoane(nrPersoane + 1);
+        return copie;
+    }
+
+    friend ostream& operator<<(ostream& out,
+        const Rezervare& r) {
+
+        out << "ID rezervare: " << r.idRezervare << endl;
+        out << "Turist: " << r.numeTurist << endl;
+        out << "Destinatie: " << r.destinatie << endl;
+        out << "Numar persoane: " << r.nrPersoane << endl;
+        out << "Numar zile: " << r.nrZile << endl;
+        out << "Pret persoana: " << r.pretPersoana << " lei" << endl;
+        out << "Pret total: " << r.pretTotal << " lei" << endl;
+
+        return out;
+    }
+
     void afisare() const {
-        cout << "ID rezervare: " << idRezervare << endl;
-        cout << "Turist: " << numeTurist << endl;
-        cout << "Destinatie: " << destinatie << endl;
-        cout << "Numar persoane: " << nrPersoane << endl;
-        cout << "Numar zile: " << nrZile << endl;
-        cout << "Pret persoana: " << pretPersoana << " lei" << endl;
-        cout << "Pret total: " << pretTotal << " lei" << endl;
-        cout << endl;
+        cout << *this << endl;
     }
 
     static void afisareNrRezervari() {
@@ -528,6 +642,77 @@ int main() {
         cout << "Turistul are buget suficient" << endl;
     else
         cout << "Turistul nu are buget suficient" << endl;
+
+    cout << endl << "Test operatori destinatii:" << endl;
+
+    if (d3 == d5)
+        cout << "Destinatiile sunt egale" << endl;
+
+    if (d2 < d3)
+        cout << "Roma este mai ieftina decat Bangkok" << endl;
+
+    if (d4 > d3)
+        cout << "Tokyo este mai scump decat Bangkok" << endl;
+
+    Destinatie d7 = d3 + 500;
+    d7 += 200;
+
+    cout << d7 << endl;
+
+    ++d7;
+    d7++;
+
+    cout << "Numar zile dupa modificare: "
+        << d7.getNrZile() << endl;
+
+    cout << endl << "Test operatori turisti:" << endl;
+
+    if (t3 == t5)
+        cout << "Turistii sunt egali" << endl;
+
+    if (t2 < t3)
+        cout << "Primul turist are buget mai mic" << endl;
+
+    if (t4 > t3)
+        cout << "Al doilea turist are buget mai mare" << endl;
+
+    Turist t7 = t3 + 1000;
+    t7 += 500;
+
+    cout << t7 << endl;
+
+    cout << endl << "Test operatori rezervari:" << endl;
+
+    if (r2 == r5)
+        cout << "Rezervarile au acelasi ID" << endl;
+
+    if (r4 < r3)
+        cout << "Prima rezervare este mai ieftina" << endl;
+
+    if (r3 > r4)
+        cout << "Rezervarea pentru Japonia este mai scumpa" << endl;
+
+    Rezervare r7 = r4 + 2;
+    r7.setIdRezervare(5);
+
+    cout << r7 << endl;
+
+    r7 += 1;
+
+    cout << "Rezervare dupa adaugarea unei persoane:" << endl;
+    cout << r7 << endl;
+
+    ++r7;
+    r7++;
+
+    cout << "Rezervare dupa incrementare:" << endl;
+    cout << r7 << endl;
+
+    cout << "Numar final de persoane: "
+        << r7.getNrPersoane() << endl;
+
+    cout << "Pret final rezervare: "
+        << r7.getPretTotal() << " lei" << endl;
 
     cout << endl;
 
