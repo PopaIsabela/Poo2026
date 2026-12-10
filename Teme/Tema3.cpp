@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <vector>
 using namespace std;
 
 class Destinatie {
@@ -526,6 +527,211 @@ public:
 
 int Rezervare::nrRezervari = 0;
 
+class AgentieTurism {
+private:
+    string nume;
+    vector<Destinatie> destinatii;
+    vector<Turist> turisti;
+    vector<Rezervare> rezervari;
+
+public:
+    AgentieTurism() {
+        nume = "Travel Agency";
+    }
+
+    AgentieTurism(string nume) {
+        this->nume = nume;
+    }
+
+    string getNume() const {
+        return nume;
+    }
+
+    void setNume(string nume) {
+        if (!nume.empty())
+            this->nume = nume;
+    }
+
+    void adaugaDestinatie(const Destinatie& d) {
+        destinatii.push_back(d);
+    }
+
+    void adaugaTurist(const Turist& t) {
+        turisti.push_back(t);
+    }
+
+    void adaugaRezervare(const Rezervare& r) {
+        for (int i = 0; i < rezervari.size(); i++) {
+            if (rezervari[i] == r) {
+                cout << "Rezervarea exista deja" << endl;
+                return;
+            }
+        }
+
+        rezervari.push_back(r);
+    }
+
+    void afisareDestinatii() const {
+        cout << "Destinatiile agentiei:" << endl;
+
+        for (int i = 0; i < destinatii.size(); i++) {
+            cout << destinatii[i] << endl;
+        }
+    }
+
+    void afisareTuristi() const {
+        cout << "Turistii agentiei:" << endl;
+
+        for (int i = 0; i < turisti.size(); i++) {
+            cout << turisti[i] << endl;
+        }
+    }
+
+    void afisareRezervari() const {
+        cout << "Rezervarile agentiei:" << endl;
+
+        for (int i = 0; i < rezervari.size(); i++) {
+            cout << rezervari[i] << endl;
+        }
+    }
+
+    int getNrDestinatii() const {
+        return (int)destinatii.size();
+    }
+
+    int getNrTuristi() const {
+        return (int)turisti.size();
+    }
+
+    int getNrRezervari() const {
+        return (int)rezervari.size();
+    }
+
+    float calculeazaValoareTotala() const {
+        float total = 0;
+
+        for (int i = 0; i < rezervari.size(); i++) {
+            total += rezervari[i].getPretTotal();
+        }
+
+        return total;
+    }
+
+    float calculeazaValoareMedie() const {
+        if (rezervari.empty())
+            return 0;
+
+        return calculeazaValoareTotala() / rezervari.size();
+    }
+
+    int calculeazaNrPersoane() const {
+        int total = 0;
+
+        for (int i = 0; i < rezervari.size(); i++) {
+            total += rezervari[i].getNrPersoane();
+        }
+
+        return total;
+    }
+
+    void cautaDestinatie(string tara) const {
+        bool gasit = false;
+
+        for (int i = 0; i < destinatii.size(); i++) {
+            if (destinatii[i].getTara() == tara) {
+                cout << destinatii[i] << endl;
+                gasit = true;
+            }
+        }
+
+        if (!gasit)
+            cout << "Destinatia nu a fost gasita" << endl;
+    }
+
+    void cautaRezervare(int id) const {
+        for (int i = 0; i < rezervari.size(); i++) {
+            if (rezervari[i].getIdRezervare() == id) {
+                cout << rezervari[i] << endl;
+                return;
+            }
+        }
+
+        cout << "Rezervarea nu a fost gasita" << endl;
+    }
+
+    void stergeRezervare(int id) {
+        for (int i = 0; i < rezervari.size(); i++) {
+            if (rezervari[i].getIdRezervare() == id) {
+                rezervari.erase(rezervari.begin() + i);
+                cout << "Rezervarea a fost stearsa" << endl;
+                return;
+            }
+        }
+
+        cout << "Rezervarea nu a fost gasita" << endl;
+    }
+
+    void modificaRezervare(int id, int persoane) {
+        if (persoane <= 0) {
+            cout << "Numar invalid de persoane" << endl;
+            return;
+        }
+
+        for (int i = 0; i < rezervari.size(); i++) {
+            if (rezervari[i].getIdRezervare() == id) {
+                rezervari[i].setNrPersoane(persoane);
+                cout << "Rezervarea a fost modificata" << endl;
+                return;
+            }
+        }
+
+        cout << "Rezervarea nu a fost gasita" << endl;
+    }
+
+    void afisareCeaMaiScumpaRezervare() const {
+        if (rezervari.empty()) {
+            cout << "Nu exista rezervari" << endl;
+            return;
+        }
+
+        int pozitie = 0;
+
+        for (int i = 1; i < rezervari.size(); i++) {
+            if (rezervari[i] > rezervari[pozitie])
+                pozitie = i;
+        }
+
+        cout << "Cea mai scumpa rezervare:" << endl;
+        cout << rezervari[pozitie] << endl;
+    }
+
+    void sorteazaRezervariDupaPret() {
+        for (int i = 0; i < rezervari.size(); i++) {
+            for (int j = i + 1; j < rezervari.size(); j++) {
+                if (rezervari[i] > rezervari[j]) {
+                    Rezervare aux = rezervari[i];
+                    rezervari[i] = rezervari[j];
+                    rezervari[j] = aux;
+                }
+            }
+        }
+    }
+
+    void afisareRaport() const {
+        cout << "Raport agentie de turism" << endl;
+        cout << "Nume agentie: " << nume << endl;
+        cout << "Numar destinatii: " << getNrDestinatii() << endl;
+        cout << "Numar turisti: " << getNrTuristi() << endl;
+        cout << "Numar rezervari: " << getNrRezervari() << endl;
+        cout << "Numar persoane: " << calculeazaNrPersoane() << endl;
+        cout << "Valoare totala rezervari: "
+            << calculeazaValoareTotala() << " lei" << endl;
+        cout << "Valoare medie rezervare: "
+            << calculeazaValoareMedie() << " lei" << endl;
+        cout << endl;
+    }
+};
+
 int main() {
     cout << "Agentie de turism" << endl << endl;
 
@@ -719,6 +925,56 @@ int main() {
     Destinatie::afisareNrDestinatii();
     Turist::afisareNrTuristi();
     Rezervare::afisareNrRezervari();
+
+    cout << endl;
+    cout << "Gestionarea agentiei de turism" << endl;
+    cout << endl;
+
+    AgentieTurism agentie("Explore Travel");
+
+    agentie.adaugaDestinatie(d1);
+    agentie.adaugaDestinatie(d2);
+    agentie.adaugaDestinatie(d3);
+    agentie.adaugaDestinatie(d4);
+
+    agentie.adaugaTurist(t1);
+    agentie.adaugaTurist(t2);
+    agentie.adaugaTurist(t3);
+    agentie.adaugaTurist(t4);
+
+    agentie.adaugaRezervare(r2);
+    agentie.adaugaRezervare(r3);
+    agentie.adaugaRezervare(r4);
+    agentie.adaugaRezervare(r7);
+
+    agentie.afisareDestinatii();
+    agentie.afisareTuristi();
+    agentie.afisareRezervari();
+
+    cout << "Raport initial:" << endl;
+    agentie.afisareRaport();
+
+    cout << "Cautare destinatie in Japonia:" << endl;
+    agentie.cautaDestinatie("Japonia");
+
+    cout << "Cautare rezervare cu ID 2:" << endl;
+    agentie.cautaRezervare(2);
+
+    cout << "Modificare rezervare:" << endl;
+    agentie.modificaRezervare(2, 4);
+    agentie.cautaRezervare(2);
+
+    cout << "Stergere rezervare:" << endl;
+    agentie.stergeRezervare(4);
+
+    cout << "Rezervari sortate dupa pret:" << endl;
+    agentie.sorteazaRezervariDupaPret();
+    agentie.afisareRezervari();
+
+    agentie.afisareCeaMaiScumpaRezervare();
+
+    cout << "Raport dupa modificari:" << endl;
+    agentie.afisareRaport();
 
     return 0;
 }
