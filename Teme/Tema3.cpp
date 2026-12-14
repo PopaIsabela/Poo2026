@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <fstream>
+#include <iomanip>
 using namespace std;
 
 class Destinatie {
@@ -516,6 +518,105 @@ public:
         return out;
     }
 
+    void scriereText(ofstream& fisier) const {
+        fisier << idRezervare << endl;
+        fisier << numeTurist << endl;
+        fisier << destinatie << endl;
+        fisier << nrPersoane << endl;
+        fisier << nrZile << endl;
+        fisier << setprecision(9) << pretPersoana << endl;
+    }
+
+    bool citireText(ifstream& fisier) {
+        if (!(fisier >> idRezervare))
+            return false;
+
+        getline(fisier >> ws, numeTurist);
+        getline(fisier, destinatie);
+
+        if (!(fisier >> nrPersoane >> nrZile >> pretPersoana))
+            return false;
+
+        if (idRezervare <= 0 || nrPersoane <= 0 ||
+            nrZile <= 0 || pretPersoana < 0)
+            return false;
+
+        pretTotal = pretPersoana * nrPersoane;
+
+        return true;
+    }
+
+    void scriereBinar(ofstream& fisier) const {
+        fisier.write((const char*)&idRezervare,
+            sizeof(idRezervare));
+
+        int lungime = (int)numeTurist.size();
+
+        fisier.write((const char*)&lungime,
+            sizeof(lungime));
+
+        fisier.write(numeTurist.c_str(), lungime);
+
+        lungime = (int)destinatie.size();
+
+        fisier.write((const char*)&lungime,
+            sizeof(lungime));
+
+        fisier.write(destinatie.c_str(), lungime);
+
+        fisier.write((const char*)&nrPersoane,
+            sizeof(nrPersoane));
+
+        fisier.write((const char*)&nrZile,
+            sizeof(nrZile));
+
+        fisier.write((const char*)&pretPersoana,
+            sizeof(pretPersoana));
+    }
+
+    bool citireBinar(ifstream& fisier) {
+        int lungime = 0;
+
+        fisier.read((char*)&idRezervare,
+            sizeof(idRezervare));
+
+        fisier.read((char*)&lungime,
+            sizeof(lungime));
+
+        if (!fisier || lungime <= 0 || lungime > 10000)
+            return false;
+
+        numeTurist.resize(lungime);
+        fisier.read(&numeTurist[0], lungime);
+
+        fisier.read((char*)&lungime,
+            sizeof(lungime));
+
+        if (!fisier || lungime <= 0 || lungime > 10000)
+            return false;
+
+        destinatie.resize(lungime);
+        fisier.read(&destinatie[0], lungime);
+
+        fisier.read((char*)&nrPersoane,
+            sizeof(nrPersoane));
+
+        fisier.read((char*)&nrZile,
+            sizeof(nrZile));
+
+        fisier.read((char*)&pretPersoana,
+            sizeof(pretPersoana));
+
+        if (!fisier || idRezervare <= 0 ||
+            nrPersoane <= 0 || nrZile <= 0 ||
+            pretPersoana < 0)
+            return false;
+
+        pretTotal = pretPersoana * nrPersoane;
+
+        return true;
+    }
+
     void afisare() const {
         cout << *this << endl;
     }
@@ -715,6 +816,157 @@ public:
                 }
             }
         }
+    }
+
+    void salvareFisierText(string numeFisier) const {
+        ofstream fisier(numeFisier);
+
+        if (!fisier.is_open()) {
+            cout << "Fisierul nu a putut fi deschis" << endl;
+            return;
+        }
+
+        fisier << rezervari.size() << endl;
+
+        for (int i = 0; i < rezervari.size(); i++) {
+            rezervari[i].scriereText(fisier);
+        }
+
+        fisier.close();
+
+        if (fisier)
+            cout << "Rezervarile au fost salvate in fisierul text" << endl;
+        else
+            cout << "Eroare la salvarea fisierului text" << endl;
+    }
+
+    void citireFisierText(string numeFisier) {
+        ifstream fisier(numeFisier);
+
+        if (!fisier.is_open()) {
+            cout << "Fisierul text nu exista" << endl;
+            return;
+        }
+
+        int nr;
+
+        if (!(fisier >> nr) || nr < 0 || nr > 100000) {
+            cout << "Fisier text invalid" << endl;
+            return;
+        }
+
+        vector<Rezervare> rezervariCitite;
+
+        for (int i = 0; i < nr; i++) {
+            Rezervare r;
+
+            if (!r.citireText(fisier)) {
+                cout << "Eroare la citirea rezervarii" << endl;
+                return;
+            }
+
+            rezervariCitite.push_back(r);
+        }
+
+        rezervari = rezervariCitite;
+
+        fisier.close();
+
+        cout << "Rezervarile au fost citite din fisierul text" << endl;
+    }
+
+    void salvareFisierBinar(string numeFisier) const {
+        ofstream fisier(numeFisier, ios::binary);
+
+        if (!fisier.is_open()) {
+            cout << "Fisierul binar nu a putut fi deschis" << endl;
+            return;
+        }
+
+        int nr = (int)rezervari.size();
+
+        fisier.write((const char*)&nr, sizeof(nr));
+
+        for (int i = 0; i < rezervari.size(); i++) {
+            rezervari[i].scriereBinar(fisier);
+        }
+
+        fisier.close();
+
+        if (fisier)
+            cout << "Rezervarile au fost salvate in fisierul binar" << endl;
+        else
+            cout << "Eroare la salvarea fisierului binar" << endl;
+    }
+
+    void citireFisierBinar(string numeFisier) {
+        ifstream fisier(numeFisier, ios::binary);
+
+        if (!fisier.is_open()) {
+            cout << "Fisierul binar nu exista" << endl;
+            return;
+        }
+
+        int nr = 0;
+
+        fisier.read((char*)&nr, sizeof(nr));
+
+        if (!fisier || nr < 0 || nr > 100000) {
+            cout << "Fisier binar invalid" << endl;
+            return;
+        }
+
+        vector<Rezervare> rezervariCitite;
+
+        for (int i = 0; i < nr; i++) {
+            Rezervare r;
+
+            if (!r.citireBinar(fisier)) {
+                cout << "Eroare la citirea fisierului binar" << endl;
+                return;
+            }
+
+            rezervariCitite.push_back(r);
+        }
+
+        rezervari = rezervariCitite;
+
+        fisier.close();
+
+        cout << "Rezervarile au fost citite din fisierul binar" << endl;
+    }
+
+    void exportaRaport(string numeFisier) const {
+        ofstream fisier(numeFisier);
+
+        if (!fisier.is_open()) {
+            cout << "Raportul nu a putut fi creat" << endl;
+            return;
+        }
+
+        fisier << "Raport agentie de turism" << endl;
+        fisier << "Nume agentie: " << nume << endl;
+        fisier << "Numar destinatii: " << getNrDestinatii() << endl;
+        fisier << "Numar turisti: " << getNrTuristi() << endl;
+        fisier << "Numar rezervari: " << getNrRezervari() << endl;
+        fisier << "Numar persoane: " << calculeazaNrPersoane() << endl;
+        fisier << "Valoare totala: "
+            << calculeazaValoareTotala() << " lei" << endl;
+        fisier << "Valoare medie: "
+            << calculeazaValoareMedie() << " lei" << endl;
+
+        fisier << endl << "Lista rezervarilor:" << endl;
+
+        for (int i = 0; i < rezervari.size(); i++) {
+            fisier << rezervari[i] << endl;
+        }
+
+        fisier.close();
+
+        if (fisier)
+            cout << "Raportul a fost exportat" << endl;
+        else
+            cout << "Eroare la exportarea raportului" << endl;
     }
 
     void afisareRaport() const {
@@ -975,6 +1227,54 @@ int main() {
 
     cout << "Raport dupa modificari:" << endl;
     agentie.afisareRaport();
+
+    cout << endl;
+    cout << "Test fisiere text si binare" << endl;
+    cout << endl;
+
+    agentie.salvareFisierText("rezervari.txt");
+    agentie.salvareFisierBinar("rezervari.bin");
+    agentie.exportaRaport("raport_agentie.txt");
+
+    cout << endl;
+    cout << "Citire din fisierul text:" << endl;
+
+    AgentieTurism agentieText("Agentie Text");
+
+    agentieText.citireFisierText("rezervari.txt");
+    agentieText.afisareRezervari();
+
+    cout << "Valoare rezervari citite din text: "
+        << agentieText.calculeazaValoareTotala()
+        << " lei" << endl;
+
+    cout << endl;
+    cout << "Citire din fisierul binar:" << endl;
+
+    AgentieTurism agentieBinar("Agentie Binar");
+
+    agentieBinar.citireFisierBinar("rezervari.bin");
+    agentieBinar.afisareRezervari();
+
+    cout << "Valoare rezervari citite din binar: "
+        << agentieBinar.calculeazaValoareTotala()
+        << " lei" << endl;
+
+    cout << endl;
+    cout << "Verificare date salvate:" << endl;
+
+    if (agentie.getNrRezervari() == agentieText.getNrRezervari() &&
+        agentie.getNrRezervari() == agentieBinar.getNrRezervari() &&
+        agentie.calculeazaValoareTotala() ==
+        agentieText.calculeazaValoareTotala() &&
+        agentie.calculeazaValoareTotala() ==
+        agentieBinar.calculeazaValoareTotala()) {
+
+        cout << "Numarul si valoarea rezervarilor coincid" << endl;
+    }
+    else {
+        cout << "Exista diferente intre date" << endl;
+    }
 
     return 0;
 }
