@@ -162,6 +162,118 @@ public:
 
 int Destinatie::nrDestinatii = 0;
 
+class DestinatiePremium : public Destinatie {
+private:
+    string hotel;
+    int nrStele;
+    float costServicii;
+
+public:
+    DestinatiePremium() : Destinatie() {
+        hotel = "Hotel Premium";
+        nrStele = 5;
+        costServicii = 500;
+    }
+
+    DestinatiePremium(string tara, string oras,
+        int zile, float pret, int id,
+        string hotel, int stele, float cost)
+        : Destinatie(tara, oras, zile, pret, id) {
+
+        this->hotel = hotel;
+
+        if (stele >= 1 && stele <= 5)
+            nrStele = stele;
+        else
+            nrStele = 5;
+
+        if (cost >= 0)
+            costServicii = cost;
+        else
+            costServicii = 0;
+    }
+
+    DestinatiePremium(const DestinatiePremium& d)
+        : Destinatie(d) {
+
+        hotel = d.hotel;
+        nrStele = d.nrStele;
+        costServicii = d.costServicii;
+    }
+
+    ~DestinatiePremium() {
+    }
+
+    DestinatiePremium& operator=(const DestinatiePremium& d) {
+        if (this != &d) {
+            Destinatie::operator=(d);
+            hotel = d.hotel;
+            nrStele = d.nrStele;
+            costServicii = d.costServicii;
+        }
+
+        return *this;
+    }
+
+    string getHotel() const {
+        return hotel;
+    }
+
+    int getNrStele() const {
+        return nrStele;
+    }
+
+    float getCostServicii() const {
+        return costServicii;
+    }
+
+    void setHotel(string hotel) {
+        if (!hotel.empty())
+            this->hotel = hotel;
+    }
+
+    void setNrStele(int stele) {
+        if (stele >= 1 && stele <= 5)
+            nrStele = stele;
+    }
+
+    void setCostServicii(float cost) {
+        if (cost >= 0)
+            costServicii = cost;
+    }
+
+    float calculeazaPretPremium() const {
+        return getPret() + costServicii;
+    }
+
+    float calculeazaPretPremiumRedus(float reducere) const {
+        float total = calculeazaPretPremium();
+
+        if (reducere >= 0 && reducere <= 100)
+            return total - total * reducere / 100;
+
+        return total;
+    }
+
+    friend ostream& operator<<(ostream& out,
+        const DestinatiePremium& d) {
+
+        out << static_cast<const Destinatie&>(d);
+        out << "Hotel: " << d.hotel << endl;
+        out << "Numar stele: " << d.nrStele << endl;
+        out << "Cost servicii: "
+            << d.costServicii << " lei" << endl;
+        out << "Pret premium: "
+            << d.calculeazaPretPremium() << " lei" << endl;
+
+        return out;
+    }
+
+    void afisare() const {
+        cout << *this << endl;
+    }
+};
+
 class Turist {
 private:
     string nume;
@@ -321,6 +433,102 @@ public:
 
 int Turist::nrTuristi = 0;
 
+class TuristVIP : public Turist {
+private:
+    float reducere;
+    int puncteFidelitate;
+
+public:
+    TuristVIP() : Turist() {
+        reducere = 10;
+        puncteFidelitate = 100;
+    }
+
+    TuristVIP(string nume, string prenume,
+        int varsta, string telefon, float buget,
+        float reducere, int puncte)
+        : Turist(nume, prenume, varsta, telefon, buget) {
+
+        if (reducere >= 0 && reducere <= 100)
+            this->reducere = reducere;
+        else
+            this->reducere = 0;
+
+        if (puncte >= 0)
+            puncteFidelitate = puncte;
+        else
+            puncteFidelitate = 0;
+    }
+
+    TuristVIP(const TuristVIP& t) : Turist(t) {
+        reducere = t.reducere;
+        puncteFidelitate = t.puncteFidelitate;
+    }
+
+    ~TuristVIP() {
+    }
+
+    TuristVIP& operator=(const TuristVIP& t) {
+        if (this != &t) {
+            Turist::operator=(t);
+            reducere = t.reducere;
+            puncteFidelitate = t.puncteFidelitate;
+        }
+
+        return *this;
+    }
+
+    float getReducere() const {
+        return reducere;
+    }
+
+    int getPuncteFidelitate() const {
+        return puncteFidelitate;
+    }
+
+    void setReducere(float reducere) {
+        if (reducere >= 0 && reducere <= 100)
+            this->reducere = reducere;
+    }
+
+    void setPuncteFidelitate(int puncte) {
+        if (puncte >= 0)
+            puncteFidelitate = puncte;
+    }
+
+    void adaugaPuncte(int puncte) {
+        if (puncte > 0)
+            puncteFidelitate += puncte;
+    }
+
+    float calculeazaPretVIP(float pret) const {
+        if (pret >= 0)
+            return pret - pret * reducere / 100;
+
+        return 0;
+    }
+
+    bool verificaBugetVIP(float pret) const {
+        return pret >= 0 &&
+            verificaBuget(calculeazaPretVIP(pret));
+    }
+
+    friend ostream& operator<<(ostream& out,
+        const TuristVIP& t) {
+
+        out << static_cast<const Turist&>(t);
+        out << "Reducere VIP: " << t.reducere << "%" << endl;
+        out << "Puncte fidelitate: "
+            << t.puncteFidelitate << endl;
+
+        return out;
+    }
+
+    void afisare() const {
+        cout << *this << endl;
+    }
+};
+
 class Rezervare {
 private:
     int idRezervare;
@@ -358,6 +566,26 @@ public:
 
         nrZile = d.getNrZile();
         pretPersoana = d.getPret();
+        pretTotal = pretPersoana * nrPersoane;
+        nrRezervari++;
+    }
+
+    Rezervare(int id, const TuristVIP& turist,
+        const DestinatiePremium& d, int persoane) {
+
+        idRezervare = id;
+        numeTurist = turist.getNume() + " " + turist.getPrenume();
+        destinatie = d.getOras() + ", " + d.getTara();
+
+        if (persoane > 0)
+            nrPersoane = persoane;
+        else
+            nrPersoane = 1;
+
+        nrZile = d.getNrZile();
+        pretPersoana = turist.calculeazaPretVIP(
+            d.calculeazaPretPremium());
+
         pretTotal = pretPersoana * nrPersoane;
         nrRezervari++;
     }
@@ -634,6 +862,8 @@ private:
     vector<Destinatie> destinatii;
     vector<Turist> turisti;
     vector<Rezervare> rezervari;
+    vector<DestinatiePremium> destinatiiPremium;
+    vector<TuristVIP> turistiVIP;
 
 public:
     AgentieTurism() {
@@ -659,6 +889,14 @@ public:
 
     void adaugaTurist(const Turist& t) {
         turisti.push_back(t);
+    }
+
+    void adaugaDestinatiePremium(const DestinatiePremium& d) {
+        destinatiiPremium.push_back(d);
+    }
+
+    void adaugaTuristVIP(const TuristVIP& t) {
+        turistiVIP.push_back(t);
     }
 
     void adaugaRezervare(const Rezervare& r) {
@@ -688,6 +926,22 @@ public:
         }
     }
 
+    void afisareDestinatiiPremium() const {
+        cout << "Destinatii premium:" << endl;
+
+        for (int i = 0; i < destinatiiPremium.size(); i++) {
+            cout << destinatiiPremium[i] << endl;
+        }
+    }
+
+    void afisareTuristiVIP() const {
+        cout << "Turisti VIP:" << endl;
+
+        for (int i = 0; i < turistiVIP.size(); i++) {
+            cout << turistiVIP[i] << endl;
+        }
+    }
+
     void afisareRezervari() const {
         cout << "Rezervarile agentiei:" << endl;
 
@@ -706,6 +960,14 @@ public:
 
     int getNrRezervari() const {
         return (int)rezervari.size();
+    }
+
+    int getNrDestinatiiPremium() const {
+        return (int)destinatiiPremium.size();
+    }
+
+    int getNrTuristiVIP() const {
+        return (int)turistiVIP.size();
     }
 
     float calculeazaValoareTotala() const {
@@ -741,6 +1003,13 @@ public:
         for (int i = 0; i < destinatii.size(); i++) {
             if (destinatii[i].getTara() == tara) {
                 cout << destinatii[i] << endl;
+                gasit = true;
+            }
+        }
+
+        for (int i = 0; i < destinatiiPremium.size(); i++) {
+            if (destinatiiPremium[i].getTara() == tara) {
+                cout << destinatiiPremium[i] << endl;
                 gasit = true;
             }
         }
@@ -946,10 +1215,18 @@ public:
 
         fisier << "Raport agentie de turism" << endl;
         fisier << "Nume agentie: " << nume << endl;
-        fisier << "Numar destinatii: " << getNrDestinatii() << endl;
-        fisier << "Numar turisti: " << getNrTuristi() << endl;
-        fisier << "Numar rezervari: " << getNrRezervari() << endl;
-        fisier << "Numar persoane: " << calculeazaNrPersoane() << endl;
+        fisier << "Numar destinatii standard: "
+            << getNrDestinatii() << endl;
+        fisier << "Numar destinatii premium: "
+            << getNrDestinatiiPremium() << endl;
+        fisier << "Numar turisti standard: "
+            << getNrTuristi() << endl;
+        fisier << "Numar turisti VIP: "
+            << getNrTuristiVIP() << endl;
+        fisier << "Numar rezervari: "
+            << getNrRezervari() << endl;
+        fisier << "Numar persoane: "
+            << calculeazaNrPersoane() << endl;
         fisier << "Valoare totala: "
             << calculeazaValoareTotala() << " lei" << endl;
         fisier << "Valoare medie: "
@@ -959,6 +1236,18 @@ public:
 
         for (int i = 0; i < rezervari.size(); i++) {
             fisier << rezervari[i] << endl;
+        }
+
+        fisier << endl << "Destinatii premium:" << endl;
+
+        for (int i = 0; i < destinatiiPremium.size(); i++) {
+            fisier << destinatiiPremium[i] << endl;
+        }
+
+        fisier << endl << "Turisti VIP:" << endl;
+
+        for (int i = 0; i < turistiVIP.size(); i++) {
+            fisier << turistiVIP[i] << endl;
         }
 
         fisier.close();
@@ -972,10 +1261,22 @@ public:
     void afisareRaport() const {
         cout << "Raport agentie de turism" << endl;
         cout << "Nume agentie: " << nume << endl;
-        cout << "Numar destinatii: " << getNrDestinatii() << endl;
-        cout << "Numar turisti: " << getNrTuristi() << endl;
-        cout << "Numar rezervari: " << getNrRezervari() << endl;
-        cout << "Numar persoane: " << calculeazaNrPersoane() << endl;
+        cout << "Numar destinatii standard: "
+            << getNrDestinatii() << endl;
+        cout << "Numar destinatii premium: "
+            << getNrDestinatiiPremium() << endl;
+        cout << "Numar total destinatii: "
+            << getNrDestinatii() + getNrDestinatiiPremium() << endl;
+        cout << "Numar turisti standard: "
+            << getNrTuristi() << endl;
+        cout << "Numar turisti VIP: "
+            << getNrTuristiVIP() << endl;
+        cout << "Numar total turisti: "
+            << getNrTuristi() + getNrTuristiVIP() << endl;
+        cout << "Numar rezervari: "
+            << getNrRezervari() << endl;
+        cout << "Numar persoane: "
+            << calculeazaNrPersoane() << endl;
         cout << "Valoare totala rezervari: "
             << calculeazaValoareTotala() << " lei" << endl;
         cout << "Valoare medie rezervare: "
@@ -1226,6 +1527,120 @@ int main() {
     agentie.afisareCeaMaiScumpaRezervare();
 
     cout << "Raport dupa modificari:" << endl;
+    agentie.afisareRaport();
+
+    cout << endl;
+    cout << "Test mostenire si clase derivate" << endl;
+    cout << endl;
+
+    DestinatiePremium dp1;
+
+    DestinatiePremium dp2("Maldive", "Male",
+        7, 12000, 10, "Ocean Resort", 5, 2000);
+
+    DestinatiePremium dp3("Indonezia", "Bali",
+        10, 8500, 11, "Tropical Resort", 5, 1500);
+
+    dp1.afisare();
+    dp2.afisare();
+    dp3.afisare();
+
+    cout << "Test copiere destinatie premium:" << endl;
+
+    DestinatiePremium dp4 = dp2;
+    dp4.afisare();
+
+    cout << "Test operator = destinatie premium:" << endl;
+
+    DestinatiePremium dp5;
+    dp5 = dp3;
+    dp5.afisare();
+
+    dp3.setHotel("Bali Luxury Resort");
+    dp3.setCostServicii(1800);
+
+    cout << "Pret premium Maldive: "
+        << dp2.calculeazaPretPremium()
+        << " lei" << endl;
+
+    cout << "Pret premium cu reducere de 10%: "
+        << dp2.calculeazaPretPremiumRedus(10)
+        << " lei" << endl;
+
+    cout << endl;
+    cout << "Test turisti VIP:" << endl;
+
+    TuristVIP tv1;
+
+    TuristVIP tv2("Popescu", "Alexandru",
+        30, "0745678901", 30000, 15, 500);
+
+    TuristVIP tv3("Stan", "Elena",
+        27, "0756789012", 25000, 10, 300);
+
+    tv1.afisare();
+    tv2.afisare();
+    tv3.afisare();
+
+    cout << "Test copiere turist VIP:" << endl;
+
+    TuristVIP tv4 = tv2;
+    tv4.afisare();
+
+    cout << "Test operator = turist VIP:" << endl;
+
+    TuristVIP tv5;
+    tv5 = tv3;
+    tv5.afisare();
+
+    tv2.adaugaPuncte(200);
+    tv3.setReducere(12);
+
+    cout << "Puncte fidelitate turist VIP: "
+        << tv2.getPuncteFidelitate() << endl;
+
+    cout << "Pret Maldive pentru turist VIP: "
+        << tv2.calculeazaPretVIP(
+            dp2.calculeazaPretPremium())
+        << " lei" << endl;
+
+    if (tv2.verificaBugetVIP(dp2.calculeazaPretPremium() * 2))
+        cout << "Turistul VIP are buget suficient" << endl;
+    else
+        cout << "Turistul VIP nu are buget suficient" << endl;
+
+    cout << endl;
+    cout << "Rezervari premium:" << endl;
+
+    Rezervare r8(6, tv2, dp2, 2);
+    Rezervare r9(7, tv3, dp3, 2);
+
+    r8.afisare();
+    r9.afisare();
+
+    agentie.adaugaDestinatiePremium(dp2);
+    agentie.adaugaDestinatiePremium(dp3);
+
+    agentie.adaugaTuristVIP(tv2);
+    agentie.adaugaTuristVIP(tv3);
+
+    agentie.adaugaRezervare(r8);
+    agentie.adaugaRezervare(r9);
+
+    agentie.afisareDestinatiiPremium();
+    agentie.afisareTuristiVIP();
+
+    cout << "Cautare destinatie premium:" << endl;
+    agentie.cautaDestinatie("Maldive");
+
+    cout << "Rezervari dupa adaugarea pachetelor premium:" << endl;
+
+    agentie.sorteazaRezervariDupaPret();
+    agentie.afisareRezervari();
+
+    agentie.afisareCeaMaiScumpaRezervare();
+
+    cout << "Raport actualizat:" << endl;
     agentie.afisareRaport();
 
     cout << endl;
