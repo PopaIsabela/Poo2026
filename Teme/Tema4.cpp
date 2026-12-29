@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <vector>
 using namespace std;
 
 class Carte {
@@ -116,19 +117,50 @@ public:
         this->disponibila = disponibila;
     }
 
-    void afisare() const {
-        cout << "ID carte: " << id << endl;
-        cout << "Titlu: " << titlu << endl;
-        cout << "Autor: " << autor << endl;
-        cout << "An publicare: " << anPublicare << endl;
-        cout << "Pret: " << pret << " lei" << endl;
+    bool operator==(const Carte& c) const {
+        return id == c.id;
+    }
 
-        if (disponibila)
-            cout << "Status: Disponibila" << endl;
+    bool operator<(const Carte& c) const {
+        return pret < c.pret;
+    }
+
+    bool operator>(const Carte& c) const {
+        return pret > c.pret;
+    }
+
+    Carte operator+(float suma) const {
+        Carte copie(*this);
+        copie.setPret(pret + suma);
+
+        return copie;
+    }
+
+    Carte& operator+=(float suma) {
+        setPret(pret + suma);
+
+        return *this;
+    }
+
+    friend ostream& operator<<(ostream& out,
+        const Carte& c) {
+
+        out << "ID carte: " << c.id << endl;
+        out << "Titlu: " << c.titlu << endl;
+        out << "Autor: " << c.autor << endl;
+        out << "An publicare: " << c.anPublicare << endl;
+        out << "Pret: " << c.pret << " lei" << endl;
+
+        if (c.disponibila)
+            out << "Status: Disponibila" << endl;
         else
-            cout << "Status: Imprumutata" << endl;
+            out << "Status: Imprumutata" << endl;
 
-        cout << endl;
+        return out;
+    }
+
+    void afisare() const {
+        cout << *this << endl;
     }
 
     static int getNrCarti() {
@@ -231,13 +263,50 @@ public:
             nrCartiImprumutate = nr;
     }
 
+    bool operator==(const Cititor& c) const {
+        return nume == c.nume &&
+            prenume == c.prenume;
+    }
+
+    bool operator>(const Cititor& c) const {
+        return nrCartiImprumutate >
+            c.nrCartiImprumutate;
+    }
+
+    Cititor& operator++() {
+        nrCartiImprumutate++;
+
+        return *this;
+    }
+
+    Cititor operator++(int) {
+        Cititor copie(*this);
+        nrCartiImprumutate++;
+
+        return copie;
+    }
+
+    Cititor& operator--() {
+        if (nrCartiImprumutate > 0)
+            nrCartiImprumutate--;
+
+        return *this;
+    }
+
+    friend ostream& operator<<(ostream& out,
+        const Cititor& c) {
+
+        out << "Nume: " << c.nume << endl;
+        out << "Prenume: " << c.prenume << endl;
+        out << "Varsta: " << c.varsta << endl;
+        out << "Carti imprumutate: "
+            << c.nrCartiImprumutate << endl;
+
+        return out;
+    }
+
     void afisare() const {
-        cout << "Nume: " << nume << endl;
-        cout << "Prenume: " << prenume << endl;
-        cout << "Varsta: " << varsta << endl;
-        cout << "Carti imprumutate: "
-            << nrCartiImprumutate << endl;
-        cout << endl;
+        cout << *this << endl;
     }
 
     static int getNrCititori() {
@@ -246,6 +315,300 @@ public:
 };
 
 int Cititor::nrCititori = 0;
+
+class Biblioteca {
+private:
+    string nume;
+    vector<Carte> carti;
+    vector<Cititor> cititori;
+    vector<int> imprumuturi;
+
+public:
+    Biblioteca() {
+        nume = "Biblioteca Centrala";
+    }
+
+    Biblioteca(string nume) {
+        this->nume = nume;
+    }
+
+    string getNume() const {
+        return nume;
+    }
+
+    void setNume(string nume) {
+        if (!nume.empty())
+            this->nume = nume;
+    }
+
+    void adaugaCarte(const Carte& c) {
+        for (int i = 0; i < (int)carti.size(); i++) {
+            if (carti[i] == c) {
+                cout << "Cartea exista deja" << endl;
+                return;
+            }
+        }
+
+        if (!c.getDisponibila()) {
+            cout << "Cartea trebuie sa fie disponibila" << endl;
+            return;
+        }
+
+        carti.push_back(c);
+        imprumuturi.push_back(-1);
+    }
+
+    void adaugaCititor(const Cititor& c) {
+        for (int i = 0; i < (int)cititori.size(); i++) {
+            if (cititori[i] == c) {
+                cout << "Cititorul exista deja" << endl;
+                return;
+            }
+        }
+
+        Cititor copie(c);
+        copie.setNrCartiImprumutate(0);
+        cititori.push_back(copie);
+    }
+
+    void afisareCarti() const {
+        cout << "Cartile bibliotecii:" << endl;
+
+        for (int i = 0; i < (int)carti.size(); i++) {
+            cout << carti[i] << endl;
+        }
+    }
+
+    void afisareCititori() const {
+        cout << "Cititorii bibliotecii:" << endl;
+
+        for (int i = 0; i < (int)cititori.size(); i++) {
+            cout << cititori[i] << endl;
+        }
+    }
+
+    int getNrCarti() const {
+        return (int)carti.size();
+    }
+
+    int getNrCititori() const {
+        return (int)cititori.size();
+    }
+
+    int cautaPozitieCarte(int id) const {
+        for (int i = 0; i < (int)carti.size(); i++) {
+            if (carti[i].getId() == id)
+                return i;
+        }
+
+        return -1;
+    }
+
+    int cautaPozitieCititor(string nume,
+        string prenume) const {
+
+        for (int i = 0; i < (int)cititori.size(); i++) {
+            if (cititori[i].getNume() == nume &&
+                cititori[i].getPrenume() == prenume)
+                return i;
+        }
+
+        return -1;
+    }
+
+    void cautaCarte(string titlu) const {
+        bool gasit = false;
+
+        for (int i = 0; i < (int)carti.size(); i++) {
+            if (carti[i].getTitlu() == titlu) {
+                cout << carti[i] << endl;
+                gasit = true;
+            }
+        }
+
+        if (!gasit)
+            cout << "Cartea nu a fost gasita" << endl;
+    }
+
+    void imprumutaCarte(int id, string nume,
+        string prenume) {
+
+        int pozCarte = cautaPozitieCarte(id);
+
+        int pozCititor = cautaPozitieCititor(
+            nume, prenume);
+
+        if (pozCarte == -1 || pozCititor == -1) {
+            cout << "Cartea sau cititorul nu exista" << endl;
+            return;
+        }
+
+        if (!carti[pozCarte].getDisponibila()) {
+            cout << "Cartea este deja imprumutata" << endl;
+            return;
+        }
+
+        carti[pozCarte].setDisponibila(false);
+        imprumuturi[pozCarte] = pozCititor;
+        ++cititori[pozCititor];
+
+        cout << "Cartea a fost imprumutata cu succes" << endl;
+    }
+
+    void returneazaCarte(int id, string nume,
+        string prenume) {
+
+        int pozCarte = cautaPozitieCarte(id);
+
+        int pozCititor = cautaPozitieCititor(
+            nume, prenume);
+
+        if (pozCarte == -1 || pozCititor == -1) {
+            cout << "Cartea sau cititorul nu exista" << endl;
+            return;
+        }
+
+        if (carti[pozCarte].getDisponibila()) {
+            cout << "Cartea nu este imprumutata" << endl;
+            return;
+        }
+
+        if (imprumuturi[pozCarte] != pozCititor) {
+            cout << "Cartea apartine altui imprumut" << endl;
+            return;
+        }
+
+        carti[pozCarte].setDisponibila(true);
+        imprumuturi[pozCarte] = -1;
+        --cititori[pozCititor];
+
+        cout << "Cartea a fost returnata cu succes" << endl;
+    }
+
+    void afisareImprumuturi() const {
+        cout << "Lista imprumuturilor active:" << endl;
+
+        bool exista = false;
+
+        for (int i = 0; i < (int)carti.size(); i++) {
+            if (imprumuturi[i] != -1) {
+                int poz = imprumuturi[i];
+
+                cout << carti[i].getTitlu() << " - "
+                    << cititori[poz].getNume() << " "
+                    << cititori[poz].getPrenume() << endl;
+
+                exista = true;
+            }
+        }
+
+        if (!exista)
+            cout << "Nu exista imprumuturi active" << endl;
+
+        cout << endl;
+    }
+
+    int calculeazaNrCartiDisponibile() const {
+        int nr = 0;
+
+        for (int i = 0; i < (int)carti.size(); i++) {
+            if (carti[i].getDisponibila())
+                nr++;
+        }
+
+        return nr;
+    }
+
+    int calculeazaNrCartiImprumutate() const {
+        return getNrCarti() -
+            calculeazaNrCartiDisponibile();
+    }
+
+    float calculeazaValoareTotala() const {
+        float total = 0;
+
+        for (int i = 0; i < (int)carti.size(); i++) {
+            total += carti[i].getPret();
+        }
+
+        return total;
+    }
+
+    float calculeazaPretMediu() const {
+        if (carti.empty())
+            return 0;
+
+        return calculeazaValoareTotala() /
+            carti.size();
+    }
+
+    void afisareCeaMaiScumpaCarte() const {
+        if (carti.empty()) {
+            cout << "Nu exista carti" << endl;
+            return;
+        }
+
+        int poz = 0;
+
+        for (int i = 1; i < (int)carti.size(); i++) {
+            if (carti[i] > carti[poz])
+                poz = i;
+        }
+
+        cout << "Cea mai scumpa carte:" << endl;
+        cout << carti[poz] << endl;
+    }
+
+    void afisareCelMaiActivCititor() const {
+        if (cititori.empty()) {
+            cout << "Nu exista cititori" << endl;
+            return;
+        }
+
+        int poz = 0;
+
+        for (int i = 1; i < (int)cititori.size(); i++) {
+            if (cititori[i] > cititori[poz])
+                poz = i;
+        }
+
+        cout << "Cititorul cu cele mai multe imprumuturi active:"
+            << endl;
+
+        cout << cititori[poz] << endl;
+    }
+
+    void afisareRaport() const {
+        cout << "============================" << endl;
+        cout << "RAPORT BIBLIOTECA" << endl;
+        cout << "============================" << endl;
+
+        cout << "Nume biblioteca: " << nume << endl;
+
+        cout << "Numar total carti: "
+            << getNrCarti() << endl;
+
+        cout << "Numar cititori: "
+            << getNrCititori() << endl;
+
+        cout << "Carti disponibile: "
+            << calculeazaNrCartiDisponibile() << endl;
+
+        cout << "Carti imprumutate: "
+            << calculeazaNrCartiImprumutate() << endl;
+
+        cout << "Valoare totala carti: "
+            << calculeazaValoareTotala()
+            << " lei" << endl;
+
+        cout << "Pret mediu carte: "
+            << calculeazaPretMediu()
+            << " lei" << endl;
+
+        cout << "============================" << endl;
+        cout << endl;
+    }
+};
 
 int main() {
     cout << "Sistem de gestionare a bibliotecii" << endl;
@@ -316,15 +679,124 @@ int main() {
 
     cit1.afisare();
 
-    cout << "Titlul cartii: " << c1.getTitlu() << endl;
-    cout << "Pretul cartii: " << c1.getPret() << " lei" << endl;
+    cout << "Titlul cartii: "
+        << c1.getTitlu() << endl;
+
+    cout << "Pretul cartii: "
+        << c1.getPret() << " lei" << endl;
 
     cout << endl;
+
     cout << "Numar obiecte Carte: "
         << Carte::getNrCarti() << endl;
 
     cout << "Numar obiecte Cititor: "
         << Cititor::getNrCititori() << endl;
+
+    cout << endl;
+    cout << "Test operatori:" << endl;
+
+    if (c3 == c5)
+        cout << "Cartile au acelasi ID" << endl;
+
+    if (c2 > c3)
+        cout << "Cartea Ion este mai scumpa" << endl;
+
+    if (c1 < c2)
+        cout << "Enigma Otiliei este mai ieftina" << endl;
+
+    Carte c7 = c3 + 10;
+    c7 += 5;
+
+    cout << "Carte dupa modificarea pretului:" << endl;
+    cout << c7 << endl;
+
+    ++cit2;
+    cit2++;
+
+    cout << "Cititor dupa incrementare:" << endl;
+    cout << cit2 << endl;
+
+    --cit2;
+
+    cout << "Cititor dupa decrementare:" << endl;
+    cout << cit2 << endl;
+
+    cout << endl;
+    cout << "Gestionarea bibliotecii" << endl;
+    cout << endl;
+
+    Biblioteca biblioteca("Biblioteca Centrala");
+
+    c4.setDisponibila(true);
+
+    biblioteca.adaugaCarte(c1);
+    biblioteca.adaugaCarte(c2);
+    biblioteca.adaugaCarte(c3);
+    biblioteca.adaugaCarte(c4);
+
+    Carte c8(5, "Baltagul", "Mihail Sadoveanu",
+        1930, 30, true);
+
+    Carte c9(6, "1984", "George Orwell",
+        1949, 60, true);
+
+    biblioteca.adaugaCarte(c8);
+    biblioteca.adaugaCarte(c9);
+
+    biblioteca.adaugaCititor(cit1);
+    biblioteca.adaugaCititor(cit2);
+    biblioteca.adaugaCititor(cit3);
+
+    biblioteca.afisareCarti();
+    biblioteca.afisareCititori();
+
+    cout << "Raport initial:" << endl;
+    biblioteca.afisareRaport();
+
+    cout << "Cautare carte dupa titlu:" << endl;
+    biblioteca.cautaCarte("Morometii");
+
+    cout << "Test imprumuturi:" << endl;
+
+    biblioteca.imprumutaCarte(2, "Popescu", "Maria");
+    biblioteca.imprumutaCarte(3, "Ionescu", "Andrei");
+    biblioteca.imprumutaCarte(5, "Popescu", "Maria");
+    biblioteca.imprumutaCarte(6, "Marinescu", "Ana");
+
+    cout << endl;
+
+    biblioteca.afisareImprumuturi();
+    biblioteca.afisareCititori();
+
+    cout << "Raport dupa imprumuturi:" << endl;
+    biblioteca.afisareRaport();
+
+    cout << "Test imprumut carte indisponibila:" << endl;
+
+    biblioteca.imprumutaCarte(2, "Marinescu", "Ana");
+
+    cout << endl;
+    cout << "Test returnare carte:" << endl;
+
+    biblioteca.returneazaCarte(3, "Ionescu", "Andrei");
+
+    cout << endl;
+    cout << "Test returnare de catre alt cititor:" << endl;
+
+    biblioteca.returneazaCarte(2, "Marinescu", "Ana");
+
+    cout << endl;
+
+    biblioteca.afisareImprumuturi();
+    biblioteca.afisareCarti();
+    biblioteca.afisareCititori();
+
+    biblioteca.afisareCeaMaiScumpaCarte();
+    biblioteca.afisareCelMaiActivCititor();
+
+    cout << "Raport final:" << endl;
+    biblioteca.afisareRaport();
 
     return 0;
 }
